@@ -4211,6 +4211,7 @@ export class MusicAssistantApi {
       password?: string;
       preferences?: Record<string, unknown>;
       player_filter?: string[];
+      library_only?: boolean;
     },
     options?: CommandOptions,
   ): Promise<User> {

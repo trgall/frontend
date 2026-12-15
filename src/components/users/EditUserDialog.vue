@@ -117,6 +117,30 @@
                 </Field>
               </template>
             </form.Field>
+
+            <form.Field
+              v-if="!isSystemAccount && !isCurrentUser"
+              name="libraryOnly"
+            >
+              <template #default="{ field }">
+                <Field orientation="horizontal">
+                  <Switch
+                    id="edit-user-library-only"
+                    :model-value="field.state.value"
+                    data-testid="edit-user-library-only"
+                    @update:model-value="field.handleChange"
+                  />
+                  <FieldContent>
+                    <FieldLabel for="edit-user-library-only">
+                      {{ $t("auth.library_only") }}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {{ $t("auth.library_only_hint") }}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              </template>
+            </form.Field>
           </FieldGroup>
         </form>
       </div>
@@ -150,6 +174,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
@@ -161,6 +186,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { assignableRoles, roleDisplayName } from "@/helpers/roles";
 import { isSystemUser } from "@/helpers/users";
 import { editUserSchema } from "@/lib/forms/profile";
@@ -250,6 +276,7 @@ const form = useForm({
     password: "",
     confirmPassword: "",
     playerFilter: props.user?.player_filter || [],
+    libraryOnly: props.user?.library_only ?? false,
   },
   validators: {
     onSubmit: editUserSchema(t),
@@ -267,6 +294,7 @@ const form = useForm({
         role?: string;
         password?: string;
         player_filter?: string[];
+        library_only?: boolean;
       } = {};
 
       if (value.username !== props.user.username) {
@@ -291,6 +319,9 @@ const form = useForm({
         JSON.stringify([...currentPlayerFilter].sort())
       ) {
         updates.player_filter = value.playerFilter;
+      }
+      if (value.libraryOnly !== (props.user.library_only ?? false)) {
+        updates.library_only = value.libraryOnly;
       }
 
       await api.updateUser(props.user.user_id, updates, {
@@ -322,6 +353,7 @@ const resetForm = () => {
     form.setFieldValue("password", "");
     form.setFieldValue("confirmPassword", "");
     form.setFieldValue("playerFilter", props.user.player_filter);
+    form.setFieldValue("libraryOnly", props.user.library_only ?? false);
   }
 };
 

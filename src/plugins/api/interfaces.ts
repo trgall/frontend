@@ -2279,6 +2279,9 @@ export interface User {
   // from the access records of the sources (read-only)
   provider_filter: string[];
   player_filter: string[];
+  // library_only: the user only finds and plays what is in the library (set by an admin);
+  // absent on a server from before the restriction
+  library_only?: boolean;
   // Use authManager.isPartyGuest() to check for party sessions.
 }
 

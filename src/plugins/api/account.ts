@@ -272,6 +272,7 @@ export class AccountApi {
       password?: string;
       preferences?: Record<string, unknown>;
       player_filter?: string[];
+      library_only?: boolean;
     },
     options?: CommandOptions,
   ): Promise<User> {
@@ -290,6 +291,8 @@ export class AccountApi {
         args.preferences = updates.preferences;
       if (updates.player_filter != undefined)
         args.player_filter = updates.player_filter;
+      if (updates.library_only != undefined)
+        args.library_only = updates.library_only;
 
       const result = await this.sendCommand<
         { success?: boolean; user?: User } | User | null | undefined

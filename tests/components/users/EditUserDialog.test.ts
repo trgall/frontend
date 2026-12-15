@@ -142,4 +142,56 @@ describe("EditUserDialog", () => {
 
     expect(wrapper.get("#role").text()).toContain("Household member");
   });
+
+  it("restricts a user to the library with the switch", async () => {
+    apiMock.updateUser.mockClear();
+    const wrapper = mountDialog(user({ user_id: "kid", username: "kid" }));
+
+    const libraryOnly = wrapper.get('[data-testid="edit-user-library-only"]');
+    expect(libraryOnly.attributes("aria-checked")).toBe("false");
+    await libraryOnly.trigger("click");
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+
+    expect(apiMock.updateUser).toHaveBeenCalledWith(
+      "kid",
+      { library_only: true },
+      { suppressGlobalError: true },
+    );
+  });
+
+  it("shows the library restriction a user has, and sends it only when it changes", async () => {
+    apiMock.updateUser.mockClear();
+    const wrapper = mountDialog(
+      user({ user_id: "kid", username: "kid", library_only: true }),
+    );
+
+    expect(
+      wrapper
+        .get('[data-testid="edit-user-library-only"]')
+        .attributes("aria-checked"),
+    ).toBe("true");
+    await wrapper.get('input[name="displayName"]').setValue("Kid");
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+
+    expect(apiMock.updateUser).toHaveBeenCalledWith(
+      "kid",
+      { displayName: "Kid" },
+      { suppressGlobalError: true },
+    );
+  });
+
+  it("offers no library restriction for the system account or the own account", () => {
+    expect(
+      mountDialog(systemAccount)
+        .find('[data-testid="edit-user-library-only"]')
+        .exists(),
+    ).toBe(false);
+    expect(
+      mountDialog(user({ user_id: "admin-1", username: "me" }))
+        .find('[data-testid="edit-user-library-only"]')
+        .exists(),
+    ).toBe(false);
+  });
 });
